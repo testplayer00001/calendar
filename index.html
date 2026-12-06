@@ -315,19 +315,22 @@ html.light .accordion-header:hover { background: rgba(0,0,0,0.04); }
 }
 .pcfg-details { border: 1px solid var(--border); border-radius: 10px; padding: 8px 12px; }
 .pcfg-details summary { cursor: pointer; font-size: 0.8rem; color: var(--text-muted); }
-.pcfg-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 14px; margin-top: 10px; }
-.pcfg-grid label { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 0.74rem; color: var(--text-muted); }
-.pcfg-grid input { width: 62px; background: var(--surface2); color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 5px 6px; font-size: 0.8rem; font-family: inherit; }
+.pcfg-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 18px; margin-top: 10px; }
+.pcfg-grid label { display: grid; grid-template-columns: minmax(0,1fr) 54px 20px; align-items: center; gap: 4px; font-size: 0.72rem; color: var(--text-muted); line-height: 1.25; }
+.pcfg-grid input[type=number] { -moz-appearance: textfield; appearance: textfield; }
+.pcfg-grid input::-webkit-outer-spin-button, .pcfg-grid input::-webkit-inner-spin-button { -webkit-appearance: none; appearance: none; margin: 0; }
+.pcfg-grid .pc-unit { font-style: normal; font-size: 0.68rem; }
+.pcfg-grid input { width: 100%; background: var(--surface2); color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 4px 5px; font-size: 0.8rem; font-family: inherit; text-align: right; }
 .pcfg-note { font-size: 0.7rem; color: var(--text-muted); margin-top: 8px; }
 #printPreviewModal { z-index: 1100; }
 #pvModal { overflow-y: auto; }
 .pv-main { display: flex; gap: 16px; align-items: flex-start; justify-content: center; }
 .pv-left { flex: none; }
-.pv-side { width: 250px; flex: none; display: flex; flex-direction: column; gap: 10px; }
+.pv-side { width: 420px; flex: none; display: flex; flex-direction: column; gap: 10px; }
 .pv-orient { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 0.8rem; color: var(--text-muted); }
 .pv-orient select { background: var(--surface2); color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 6px 8px; font-family: inherit; }
-.pv-grid { grid-template-columns: 1fr; margin-top: 0; }
-@media (max-width: 760px) { .pv-main { flex-direction: column; align-items: center; } .pv-side { width: 100%; } .pv-grid { grid-template-columns: 1fr 1fr; } }
+.pv-grid { margin-top: 0; }
+@media (max-width: 760px) { .pv-main { flex-direction: column; align-items: center; } .pv-side { width: 100%; } .pv-main { gap: 8px; } }
 #printWrap { display: none; }
 .holi .day-num, .holi .all-day-num { color: var(--休) !important; opacity: 0.8; }
 .legend { display: flex; gap: 20px; justify-content: center; margin-bottom: 32px; flex-wrap: wrap; }
@@ -1076,7 +1079,7 @@ html.kb-open .modal-overlay.open .modal.modal-framed { overflow: hidden; }
 </div>
 
 <div class="modal-overlay" id="printPreviewModal">
-  <div class="modal" id="pvModal" style="width:min(96vw,1000px);padding:14px;gap:12px">
+  <div class="modal" id="pvModal" style="width:min(96vw,1100px);padding:12px;gap:10px">
     <div class="pv-main">
       <div class="pv-left"><div id="pvBox" style="overflow:hidden;box-shadow:0 2px 14px rgba(0,0,0,0.5);background:#fff;flex:none"><iframe id="pvFrame" title="印刷プレビュー" style="border:0;background:#fff;transform-origin:0 0;display:block"></iframe></div></div>
       <div class="pv-side">
@@ -2860,7 +2863,7 @@ html.kb-open .modal-overlay.open .modal.modal-framed { overflow: hidden; }
   }
   const pvCfgGrid = document.getElementById('pvCfgGrid');
   const pvOrient = document.getElementById('pvOrient');
-  const cfgHTML = PRINT_FIELDS.map(f => `<label>${f[1]}<span><input type="number" step="0.5" min="0" data-k="${f[0]}"> ${f[2]}</span></label>`).join('');
+  const cfgHTML = PRINT_FIELDS.map(f => `<label><span class="pc-name">${f[1]}</span><input type="number" step="0.5" min="0" data-k="${f[0]}"><em class="pc-unit">${f[2]}</em></label>`).join('');
   pvCfgGrid.innerHTML = cfgHTML;
   function fillCfgUI() {
     const c = loadPrintCfg(printOrientSel.value);
@@ -3048,8 +3051,8 @@ html.kb-open .modal-overlay.open .modal.modal-framed { overflow: hidden; }
     const doc = `<!doctype html><html><head><meta charset="utf-8">${links}<style>html,body{margin:0;background:#fff}body{width:${pageW}mm}${printCSS(c, orient)}</style></head><body><div id="printWrap">${buildPrintHTML(y, m, orient, c)}</div></body></html>`;
     const pxW = pageW * 96 / 25.4, pxH = pageH * 96 / 25.4;
     const narrow = window.innerWidth < 760;
-    const availW = narrow ? window.innerWidth * 0.9 - 28 : Math.min(window.innerWidth * 0.96, 1000) - 28 - 250 - 16;
-    const availH = narrow ? window.innerHeight * 0.6 : window.innerHeight * 0.9 - 100;
+    const availW = narrow ? window.innerWidth * 0.9 - 28 : Math.min(window.innerWidth * 0.96, 1100) - 28 - 420 - 16;
+    const availH = narrow ? window.innerHeight * 0.3 : window.innerHeight * 0.9 - 100;
     const sc = Math.max(0.2, Math.min(availW / pxW, availH / pxH, 1.2));
     const box = document.getElementById('pvBox'), fr = document.getElementById('pvFrame');
     box.style.width = (pxW * sc) + 'px'; box.style.height = (pxH * sc) + 'px';
