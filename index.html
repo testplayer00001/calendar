@@ -330,6 +330,7 @@ html.light .accordion-header:hover { background: rgba(0,0,0,0.04); }
 .pv-orient { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 0.8rem; color: var(--text-muted); }
 .pv-orient select { background: var(--surface2); color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 6px 8px; font-family: inherit; }
 .pv-grid { margin-top: 0; }
+.print-note { font-size: 0.75rem; line-height: 1.5; color: var(--text-muted); background: var(--surface2); border: 1px solid var(--border); border-radius: 6px; padding: 8px 10px; }
 @media (max-width: 760px) { .pv-main { flex-direction: column; align-items: center; } .pv-side { width: 100%; } .pv-main { gap: 8px; } }
 #printWrap { display: none; }
 .holi .day-num, .holi .all-day-num { color: var(--休) !important; opacity: 0.8; }
@@ -640,6 +641,7 @@ html.kb-open .modal-overlay.open .modal.modal-framed { overflow: hidden; }
 <div class="modal-overlay" id="printModal">
   <div class="modal">
     <h2>印刷する月を選択</h2>
+    <div class="print-note" id="printPaperNote">※ 印刷ダイアログで、プリンターの用紙サイズを選択した用紙(A4)と同じに設定してください。</div>
     <div class="modal-row"><label>年</label><select id="printYear"></select></div>
     <div class="modal-row">
       <label>月</label>
@@ -648,6 +650,12 @@ html.kb-open .modal-overlay.open .modal.modal-framed { overflow: hidden; }
         <option value="3">4月</option><option value="4">5月</option><option value="5">6月</option>
         <option value="6">7月</option><option value="7">8月</option><option value="8">9月</option>
         <option value="9">10月</option><option value="10">11月</option><option value="11">12月</option>
+      </select>
+    </div>
+    <div class="modal-row">
+      <label>用紙</label>
+      <select id="printPaper">
+        <option value="A4" selected>A4</option><option value="A3">A3</option>
       </select>
     </div>
     <div class="modal-row">
@@ -1083,6 +1091,9 @@ html.kb-open .modal-overlay.open .modal.modal-framed { overflow: hidden; }
     <div class="pv-main">
       <div class="pv-left"><div id="pvBox" style="overflow:hidden;box-shadow:0 2px 14px rgba(0,0,0,0.5);background:#fff;flex:none"><iframe id="pvFrame" title="印刷プレビュー" style="border:0;background:#fff;transform-origin:0 0;display:block"></iframe></div></div>
       <div class="pv-side">
+        <div class="print-note" id="pvPaperNote">※ 印刷ダイアログで、プリンターの用紙サイズを選択した用紙(A4)と同じに設定してください。</div>
+        <div><button type="button" class="btn-cancel" id="pvBgToggle" style="padding:8px 12px">班の背景色を削除</button></div>
+        <label class="pv-orient">用紙<select id="pvPaper"><option value="A4">A4</option><option value="A3">A3</option></select></label>
         <label class="pv-orient">向き<select id="pvOrient"><option value="portrait">縦向き</option><option value="landscape">横向き</option></select></label>
         <div class="pcfg-grid pv-grid" id="pvCfgGrid"></div>
         <div><button type="button" class="btn-cancel" id="pvCfgReset" style="padding:8px 12px">初期に戻す</button></div>
@@ -1099,6 +1110,18 @@ html.kb-open .modal-overlay.open .modal.modal-framed { overflow: hidden; }
 (() => {
   const NEWS_DATA = [
     {
+      date: "2026-12-09",
+      type: "notice",
+      title: "祝日記載誤り",
+      body: "2027年2月24日を「振替休日」と記載しておりましたが、誤りでした。<br>ご迷惑をおかけいたしますが、お間違えのないようご注意ください。"
+    },
+    {
+      date: "2026-12-09",
+      type: "update",
+      title: "カレンダー印刷機能改良",
+      body: "カレンダーをA3印刷対応しました"
+    },
+    {
       date: "2026-12-05",
       type: "update",
       title: "カレンダー印刷機能改良、仕様書ボタン非表示",
@@ -1108,7 +1131,7 @@ html.kb-open .modal-overlay.open .modal.modal-framed { overflow: hidden; }
       date: "2026-10-26",
       type: "notice",
       title: "PHP脆弱性について",
-      body: "このカレンダーはPHPを使用していないため、PHPに起因する脆弱性はありません。データはお使いの端末内にのみ保存されます。"
+      body: "このカレンダーはPHPを使用していないため、PHPに起因する脆弱性はありません。<br>データはお使いの端末内にのみ保存されます。"
     },
     {
       date: "2026-10-06",
@@ -1279,6 +1302,7 @@ html.kb-open .modal-overlay.open .modal.modal-framed { overflow: hidden; }
   const printYearSel    = document.getElementById('printYear');
   const printMonthSel   = document.getElementById('printMonth');
   const printOrientSel  = document.getElementById('printOrientation');
+  const printPaperSel   = document.getElementById('printPaper');
   const printWrap       = document.getElementById('printWrap');
   const printPreviewModal = document.getElementById('printPreviewModal');
   const newsModal       = document.getElementById('newsModal');
@@ -2805,6 +2829,22 @@ html.kb-open .modal-overlay.open .modal.modal-framed { overflow: hidden; }
     portrait:  { titlePt:26, legendPt:8, weekdayPt:13, dayPt:24, teamPt:13, holidayPt:7, headerMm:26, qrMm:22, logoMm:22, mTop:8, mBottom:8, mSide:10, cellW:0, cellH:0 },
     landscape: { titlePt:22, legendPt:8, weekdayPt:12, dayPt:20, teamPt:15, holidayPt:7, headerMm:18, qrMm:15, logoMm:14, mTop:8, mBottom:8, mSide:10, cellW:0, cellH:0 }
   };
+  const NOBG_KEY = 'shiftPrintNoBg';
+  function isNoBg() { try { return localStorage.getItem(NOBG_KEY) === '1'; } catch (e) { return false; } }
+  function setNoBg(v) { try { if (v) localStorage.setItem(NOBG_KEY, '1'); else localStorage.removeItem(NOBG_KEY); } catch (e) {} }
+  // A3はA4の設定値を√2倍にしたものを初期値にする
+  const A3_SCALE = Math.SQRT2;
+  const A3_SCALED_KEYS = ['titlePt','legendPt','weekdayPt','dayPt','teamPt','holidayPt','headerMm','qrMm','logoMm','mTop','mBottom','mSide'];
+  function makeA3Defaults(base) {
+    const o = Object.assign({}, base);
+    A3_SCALED_KEYS.forEach(k => { o[k] = Math.round(base[k] * A3_SCALE * 2) / 2; });
+    return o;
+  }
+  const PRINT_DEFAULTS_A3 = { portrait: makeA3Defaults(PRINT_DEFAULTS.portrait), landscape: makeA3Defaults(PRINT_DEFAULTS.landscape) };
+  function curPaper() { return printPaperSel.value === 'A3' ? 'A3' : 'A4'; }
+  // A4は従来の保存キー(portrait/landscape)のまま、A3は別キーで保存
+  function cfgKey(orient) { return curPaper() === 'A3' ? 'A3_' + orient : orient; }
+  function cfgDefaults(orient) { return (curPaper() === 'A3' ? PRINT_DEFAULTS_A3 : PRINT_DEFAULTS)[orient]; }
   const PRINT_FIELDS = [
     ['titlePt','年月の文字','pt'], ['legendPt','時間の文字','pt'],
     ['weekdayPt','曜日の文字','pt'], ['dayPt','日付の文字','pt'],
@@ -2816,29 +2856,35 @@ html.kb-open .modal-overlay.open .modal.modal-framed { overflow: hidden; }
   ];
   function readPrintCfgAll() { try { return JSON.parse(localStorage.getItem(PRINT_CFG_KEY) || '{}') || {}; } catch (e) { return {}; } }
   function loadPrintCfg(orient) {
-    const saved = readPrintCfgAll()[orient] || {};
-    const cfg = Object.assign({}, PRINT_DEFAULTS[orient]);
+    const saved = readPrintCfgAll()[cfgKey(orient)] || {};
+    const cfg = Object.assign({}, cfgDefaults(orient));
     for (const k in cfg) if (typeof saved[k] === 'number' && isFinite(saved[k]) && saved[k] >= 0) cfg[k] = saved[k];
     return cfg;
   }
   const pvCfgGrid = document.getElementById('pvCfgGrid');
   const pvOrient = document.getElementById('pvOrient');
+  const pvPaper = document.getElementById('pvPaper');
   const cfgHTML = PRINT_FIELDS.map(f => `<label><span class="pc-name">${f[1]}</span><input type="number" step="0.5" min="0" data-k="${f[0]}"><em class="pc-unit">${f[2]}</em></label>`).join('');
   pvCfgGrid.innerHTML = cfgHTML;
   function fillCfgUI() {
     const c = loadPrintCfg(printOrientSel.value);
     pvCfgGrid.querySelectorAll('input').forEach(i => { i.value = c[i.dataset.k]; });
     pvOrient.value = printOrientSel.value;
+    pvPaper.value = printPaperSel.value;
+    const note = `※ 印刷ダイアログで、プリンターの用紙サイズを選択した用紙(${curPaper()})と同じに設定してください。`;
+    document.getElementById('printPaperNote').textContent = note;
+    document.getElementById('pvPaperNote').textContent = note;
+    document.getElementById('pvBgToggle').textContent = isNoBg() ? '班の背景色を戻す' : '班の背景色を削除';
   }
   function saveFromGrid(grid) {
     const orient = printOrientSel.value;
     const all = readPrintCfgAll();
-    const cur = Object.assign({}, PRINT_DEFAULTS[orient]);
+    const cur = Object.assign({}, cfgDefaults(orient));
     grid.querySelectorAll('input').forEach(i => {
       const v = parseFloat(i.value);
       if (isFinite(v) && v >= 0) cur[i.dataset.k] = v;
     });
-    all[orient] = cur;
+    all[cfgKey(orient)] = cur;
     try { localStorage.setItem(PRINT_CFG_KEY, JSON.stringify(all)); } catch (e) {}
   }
   pvCfgGrid.addEventListener('input', () => { saveFromGrid(pvCfgGrid); renderPreview(); });
@@ -2848,12 +2894,17 @@ html.kb-open .modal-overlay.open .modal.modal-framed { overflow: hidden; }
   }
   document.getElementById('pvCfgReset').addEventListener('click', () => { resetCfg(); renderPreview(); });
   printOrientSel.addEventListener('change', fillCfgUI);
+  printPaperSel.addEventListener('change', fillCfgUI);
+  document.getElementById('pvBgToggle').addEventListener('click', () => { setNoBg(!isNoBg()); fillCfgUI(); renderPreview(); });
+  pvPaper.addEventListener('change', () => { printPaperSel.value = pvPaper.value; fillCfgUI(); renderPreview(); });
   pvOrient.addEventListener('change', () => { printOrientSel.value = pvOrient.value; fillCfgUI(); renderPreview(); });
   fillCfgUI();
 
   function printLayout(c, orient) {
     const L = orient === 'landscape';
-    const pageW = L ? 297 : 210, pageH = L ? 210 : 297;
+    const A3 = curPaper() === 'A3';
+    const shortS = A3 ? 297 : 210, longS = A3 ? 420 : 297;
+    const pageW = L ? longS : shortS, pageH = L ? shortS : longS;
     const wrapH = pageH - 0.8;
     const theadMm = Math.max(5, c.weekdayPt * 0.3528 * 1.7);
     return { pageW, pageH, wrapH, theadMm };
@@ -2890,9 +2941,13 @@ html.kb-open .modal-overlay.open .modal.modal-framed { overflow: hidden; }
 #printWrap .p-holiday-name { font-size: ${c.holidayPt}pt; color: #c0392b; line-height: 1.1; }
 #printWrap .p-teams { display: flex; justify-content: center; gap: 0.6mm; }
 #printWrap .p-t { font-size: ${c.teamPt}pt; font-weight: 700; line-height: 1; padding: ${tagPad}mm 0; border-radius: 1.2mm; width: ${tagW}mm; text-align: center; }
-#printWrap .p-t.t朝 { color: #1d4ed8; background: #dbeafe; }
-#printWrap .p-t.t后 { color: #92400e; background: #fef3c7; }
-#printWrap .p-t.t夜 { color: #5b21b6; background: #ede9fe; }`;
+${isNoBg() ? `#printWrap .p-cell { align-items: stretch; }
+#printWrap .p-head { align-self: center; }
+#printWrap .p-teams { width: 100%; gap: 0; }
+#printWrap .p-t { flex: 1 1 0; width: auto; min-width: 0; }` : ''}
+#printWrap .p-t.t朝 { color: ${isNoBg() ? '#000' : '#1d4ed8'}; background: ${isNoBg() ? 'none' : '#dbeafe'}; }
+#printWrap .p-t.t后 { color: ${isNoBg() ? '#000' : '#92400e'}; background: ${isNoBg() ? 'none' : '#fef3c7'}; }
+#printWrap .p-t.t夜 { color: ${isNoBg() ? '#000' : '#5b21b6'}; background: ${isNoBg() ? 'none' : '#ede9fe'}; }`;
   }
 
   function buildPrintHTML(year, month, orient, c) {
@@ -2933,7 +2988,7 @@ html.kb-open .modal-overlay.open .modal.modal-framed { overflow: hidden; }
       <div class="p-header">
         <div>
           <div class="p-title">${year}年 ${month+1}月</div>
-          <div class="p-legend"><span><i style="background:#93c5fd"></i>朝 ${fmtShiftTime(tm["朝"], "～")}</span><span><i style="background:#fcd34d"></i>后 ${fmtShiftTime(tm["后"], "～")}</span><span><i style="background:#c4b5fd"></i>夜 ${fmtShiftTime(tm["夜"], "～")}</span></div>
+          ${isNoBg() ? '' : `<div class="p-legend"><span><i style="background:#93c5fd"></i>朝 ${fmtShiftTime(tm["朝"], "～")}</span><span><i style="background:#fcd34d"></i>后 ${fmtShiftTime(tm["后"], "～")}</span><span><i style="background:#c4b5fd"></i>夜 ${fmtShiftTime(tm["夜"], "～")}</span></div>`}
         </div>
         <div class="p-logo">${logoImg}</div>
         <div class="p-qr">${qrImg}</div>
@@ -2989,7 +3044,7 @@ html.kb-open .modal-overlay.open .modal.modal-framed { overflow: hidden; }
     const c = loadPrintCfg(orient);
     let ps = document.getElementById('dynamicPageStyle');
     if (!ps) { ps = document.createElement('style'); ps.id = 'dynamicPageStyle'; document.head.appendChild(ps); }
-    ps.textContent = `@page { size: A4 ${orient}; margin: 0; } @media print { ${printCSS(c, orient)} }`;
+    ps.textContent = `@page { size: ${curPaper()} ${orient}; margin: 0; } @media print { ${printCSS(c, orient)} }`;
     printWrap.innerHTML = buildPrintHTML(y, m, orient, c);
     printWrap.className = `orient-${orient}`;
     printWrap.style.display = 'block';
