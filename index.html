@@ -3304,6 +3304,23 @@ ${isNoBg() ? `#printWrap .p-cell { align-items: stretch; }
   nextBtn.onclick = () => { startMonth++; if (startMonth > 11) { startMonth = 0; startYear++; } render(); };
 
   container.innerHTML = '<div class="loading-msg">読み込み中...</div>';
+  // holiday.json の形式ゆらぎを吸収: {"2026-1-1":"元日"} / {"holidays":{...}} / [{date,name}]
+  function normHolidays(data) {
+    const out = {};
+    const put = (k, v) => {
+      const m = String(k).trim().match(/^(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})$/);
+      if (m) out[`${m[1]}-${String(m[2]).padStart(2, '0')}-${String(m[3]).padStart(2, '0')}`] = String(v);
+    };
+    const walk = src => {
+      if (Array.isArray(src)) src.forEach(x => { if (x && x.date) put(x.date, x.name || x.title || '祝日'); });
+      else if (src && typeof src === 'object') Object.keys(src).forEach(k => {
+        if (typeof src[k] === 'string') put(k, src[k]);
+        else if (src[k] && typeof src[k] === 'object') walk(src[k]);
+      });
+    };
+    walk(data);
+    return out;
+  }
   const JSON_FILES = {
     'day.json': {
       desc: '各班のシフト基準日を定義するファイルです。(朝朝后后夜夜休休)の1日目となる日付を "YYYY-MM-DD" 形式で指定します。',
@@ -3317,10 +3334,16 @@ ${isNoBg() ? `#printWrap .p-cell { align-items: stretch; }
 
   Promise.all([
     fetch('day.json').then(r => r.text()).then(t => { JSON_FILES['day.json'].raw = t; JSON_FILES['day.json'].loaded = true; return JSON.parse(t); }).catch(() => ({})),
-    fetch('holiday.json').then(r => r.text()).then(t => { JSON_FILES['holiday.json'].raw = t; JSON_FILES['holiday.json'].loaded = true; return JSON.parse(t); }).catch(() => ({}))
+    fetch('holiday.json', { cache: 'no-cache' })
+      .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
+      .then(t => { JSON_FILES['holiday.json'].raw = t; JSON_FILES['holiday.json'].loaded = true; return normHolidays(JSON.parse(t)); })
+      .catch(err => { JSON_FILES['holiday.json'].error = String(err && err.message || err); return {}; })
   ]).then(([dayData, holidayData]) => {
     teamBaseDates = { ...teamBaseDates, ...dayData };
     HOLIDAYS = holidayData || {};
+    if (JSON_FILES['holiday.json'].error || Object.keys(HOLIDAYS).length === 0) {
+      showToast('holiday.json を読み込めませんでした（index.html と同じ場所に置いてください）');
+    }
   }).finally(() => { updateBadge(); render(); checkImportParam(); });
 })();
 
