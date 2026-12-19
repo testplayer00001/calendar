@@ -289,6 +289,32 @@ html.light .accordion-header:hover { background: rgba(0,0,0,0.04); }
 .btn-event-add { background: rgba(236,72,153,0.15); color: #ec4899; border: 1px solid #ec4899; border-radius: 8px; padding: 10px 20px; font-size: 0.85rem; font-family: 'Noto Sans JP', sans-serif; font-weight: 700; cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent; transition: background 0.2s; }
 .btn-event-add:hover { background: rgba(236,72,153,0.25); }
 .btn-event-add:focus:not(:focus-visible) { outline: none; }
+.dayview-modal { width: min(460px, 96vw); gap: 12px; padding: 20px 18px; }
+.dv-title { font-size: 1.05rem; font-weight: 700; text-align: center; }
+.dv-sub { font-size: 0.78rem; color: var(--text-muted); text-align: center; margin-top: 2px; }
+.dv-allday { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+.dv-allday:empty { display: none; }
+.dv-chip { font-size: 0.72rem; font-weight: 600; padding: 3px 10px; border-radius: 99px; background: var(--surface2); border: 1px solid var(--border); color: var(--text); }
+.dv-chip.holi { color: #ef4444; border-color: #ef4444; }
+.dv-scroll { position: relative; max-height: 52dvh; overflow-y: auto; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+.dv-grid { position: relative; height: 1180px; }
+.dv-hour { position: absolute; left: 0; right: 0; height: 0; border-top: 1px solid var(--border); }
+.dv-hour span { position: absolute; left: 6px; top: -8px; width: 38px; text-align: right; font-family: 'DM Mono', monospace; font-size: 0.65rem; color: var(--text-muted); background: var(--surface); padding-right: 4px; }
+.dv-band { position: absolute; left: 50px; right: 6px; border-radius: 8px; border-left: 4px solid; padding: 3px 8px; font-size: 0.68rem; font-weight: 700; overflow: hidden; pointer-events: none; }
+.dv-band.s朝 { background: rgba(59,130,246,0.16); border-color: #3b82f6; color: #3b82f6; }
+.dv-band.s后 { background: rgba(245,158,11,0.18); border-color: #f59e0b; color: #d97706; }
+.dv-band.s夜 { background: rgba(139,92,246,0.18); border-color: #8b5cf6; color: #8b5cf6; }
+.dv-ev { position: absolute; box-sizing: border-box; background: rgba(236,72,153,0.88); color: #fff; border-radius: 6px; border: 1px solid var(--surface); padding: 2px 6px; font-size: 0.72rem; line-height: 1.3; overflow: hidden; cursor: pointer; }
+.dv-ev b { display: block; font-weight: 700; }
+.dv-ev.sel { outline: 2px solid var(--text); }
+.dv-now { position: absolute; left: 44px; right: 0; height: 0; border-top: 2px solid #ef4444; z-index: 3; pointer-events: none; }
+.dv-now::before { content: ''; position: absolute; left: -5px; top: -6px; width: 10px; height: 10px; border-radius: 50%; background: #ef4444; }
+.dv-detail { background: var(--surface2); border: 1px solid var(--border); border-left: 3px solid #ec4899; border-radius: 10px; padding: 10px 12px; display: none; gap: 4px; flex-direction: column; }
+.dv-detail.show { display: flex; }
+.dv-detail-time { font-family: 'DM Mono', monospace; font-size: 0.75rem; color: #ec4899; }
+.dv-detail-title { font-size: 0.9rem; font-weight: 600; word-break: break-word; }
+.dv-detail-memo { font-size: 0.78rem; color: var(--text-muted); white-space: pre-wrap; word-break: break-word; }
+.dv-detail-del { align-self: flex-end; background: none; border: 1px solid #ef4444; color: #ef4444; border-radius: 8px; padding: 4px 12px; font-size: 0.78rem; cursor: pointer; font-family: inherit; }
 .event-list-modal { width: min(460px, 94vw); }
 .event-list-modal h2 { color: #ec4899; }
 .event-list-date { text-align: center; font-size: 0.8rem; color: var(--text-muted); margin-top: -10px; }
@@ -728,6 +754,22 @@ html.kb-open .modal-overlay.open .modal.modal-framed { overflow: hidden; }
   </div>
 </div>
 
+<div class="modal-overlay" id="dayViewModal">
+  <div class="modal dayview-modal">
+    <div><div class="dv-title" id="dvTitle"></div><div class="dv-sub" id="dvSub"></div></div>
+    <div class="dv-allday" id="dvAllDay"></div>
+    <div class="dv-scroll" id="dvScroll"><div class="dv-grid" id="dvGrid"></div></div>
+    <div class="dv-detail" id="dvDetail">
+      <div class="dv-detail-time" id="dvDetailTime"></div>
+      <div class="dv-detail-title" id="dvDetailTitle"></div>
+      <div class="dv-detail-memo" id="dvDetailMemo"></div>
+      <button class="dv-detail-del" id="dvDetailDel">この予定を削除</button>
+    </div>
+    <button class="event-list-add-btn" id="dvAddBtn">＋ この日に予定を追加</button>
+    <div class="modal-btns"><button class="btn-cancel" id="dvCloseBtn">閉じる</button></div>
+  </div>
+</div>
+
 <div class="modal-overlay" id="eventListModal">
   <div class="modal event-list-modal">
     <h2>予定一覧</h2>
@@ -1110,18 +1152,6 @@ html.kb-open .modal-overlay.open .modal.modal-framed { overflow: hidden; }
 (() => {
   const NEWS_DATA = [
     {
-      date: "2026-12-09",
-      type: "notice",
-      title: "祝日記載誤り",
-      body: "2027年2月24日を「振替休日」と記載しておりましたが、誤りでした。<br>ご迷惑をおかけいたしますが、お間違えのないようご注意ください。"
-    },
-    {
-      date: "2026-12-09",
-      type: "update",
-      title: "カレンダー印刷機能改良",
-      body: "カレンダーをA3印刷対応しました"
-    },
-    {
       date: "2026-12-05",
       type: "update",
       title: "カレンダー印刷機能改良、仕様書ボタン非表示",
@@ -1131,7 +1161,7 @@ html.kb-open .modal-overlay.open .modal.modal-framed { overflow: hidden; }
       date: "2026-10-26",
       type: "notice",
       title: "PHP脆弱性について",
-      body: "このカレンダーはPHPを使用していないため、PHPに起因する脆弱性はありません。<br>データはお使いの端末内にのみ保存されます。"
+      body: "このカレンダーはPHPを使用していないため、PHPに起因する脆弱性はありません。データはお使いの端末内にのみ保存されます。"
     },
     {
       date: "2026-10-06",
@@ -1599,10 +1629,11 @@ html.kb-open .modal-overlay.open .modal.modal-framed { overflow: hidden; }
     closeModal(eventAddModal);
     render();
     if (eventListModal.classList.contains('open')) renderEventList(currentEventDate);
+    backToDayViewIfNeeded();
   });
 
-  closeEventAddBtn.addEventListener('click', () => closeModal(eventAddModal));
-  eventAddModal.addEventListener('click', e => { if (e.target === eventAddModal) closeModal(eventAddModal); });
+  closeEventAddBtn.addEventListener('click', () => { closeModal(eventAddModal); backToDayViewIfNeeded(); });
+  eventAddModal.addEventListener('click', e => { if (e.target === eventAddModal) { closeModal(eventAddModal); backToDayViewIfNeeded(); } });
 
   function renderEventList(dk) {
     currentEventDate = dk;
@@ -1634,6 +1665,191 @@ html.kb-open .modal-overlay.open .modal.modal-framed { overflow: hidden; }
       });
       eventListEl.appendChild(row);
     });
+  }
+
+
+  // ===== 1班表示: iPhone風の1日タイムライン =====
+  const dayViewModal = document.getElementById('dayViewModal');
+  const dvGrid = document.getElementById('dvGrid');
+  const dvScroll = document.getElementById('dvScroll');
+  const dvDetail = document.getElementById('dvDetail');
+  const DV_HOUR_H = 48, DV_TOP = 10;
+  let dvDate = null, dvTeam = null, dvSelId = null, returnToDayView = false;
+
+  function toMin(hm) {
+    if (!hm || !/^\d{1,2}:\d{2}$/.test(hm)) return null;
+    const [h, m] = hm.split(':').map(Number);
+    return h * 60 + m;
+  }
+  function pad2(n) { return String(n).padStart(2, '0'); }
+
+  // 重なる予定を横に並べる(iPhoneと同じ)
+  function layoutColumns(items) {
+    items.sort((a, b) => a.s - b.s || a.e - b.e);
+    let cluster = [], clusterEnd = -1;
+    const flush = () => {
+      const cols = [];
+      cluster.forEach(it => {
+        let c = cols.findIndex(end => end <= it.s);
+        if (c < 0) { c = cols.length; cols.push(0); }
+        cols[c] = it.e; it.col = c;
+      });
+      cluster.forEach(it => { it.cols = cols.length; });
+      cluster = [];
+    };
+    items.forEach(it => {
+      if (cluster.length && it.s >= clusterEnd) { flush(); clusterEnd = -1; }
+      cluster.push(it); clusterEnd = Math.max(clusterEnd, it.e);
+    });
+    if (cluster.length) flush();
+  }
+
+  function renderDayView() {
+    const dk = dvDate, team = dvTeam;
+    const [y, m, d] = dk.split('-').map(Number);
+    const date = new Date(y, m - 1, d);
+    const prev = new Date(y, m - 1, d - 1);
+    document.getElementById('dvTitle').textContent = formatDateLabel(dk);
+
+    // シフト情報
+    const kyu = isKyuuka(date);
+    const sh = kyu ? '有給' : getShift(team, date);
+    const tm = shiftTimesOn(date);
+    let sub = teamLabelOf(team) + '・' + sh;
+    if (tm[sh]) sub += ' ' + fmtShiftTime(tm[sh], '〜') + (tm[sh].overnight ? '（翌）' : '');
+    document.getElementById('dvSub').textContent = sub;
+
+    // 終日エリア(祝日・有給・休み)
+    const allDay = document.getElementById('dvAllDay');
+    allDay.innerHTML = '';
+    const holi = holidayName(date);
+    if (holi) allDay.insertAdjacentHTML('beforeend', `<span class="dv-chip holi">${escapeHtml(holi)}</span>`);
+    if (kyu) allDay.insertAdjacentHTML('beforeend', '<span class="dv-chip">有給</span>');
+    else if (sh === '休') allDay.insertAdjacentHTML('beforeend', '<span class="dv-chip">休み</span>');
+
+    // 時間軸
+    dvGrid.innerHTML = '';
+    for (let h = 0; h <= 24; h++) {
+      const line = document.createElement('div');
+      line.className = 'dv-hour';
+      line.style.top = (DV_TOP + h * DV_HOUR_H) + 'px';
+      line.innerHTML = `<span>${h % 24}:00</span>`;
+      dvGrid.appendChild(line);
+    }
+    const px = min => DV_TOP + (min / 60) * DV_HOUR_H;
+
+    // 勤務時間の帯(背景)
+    const bands = [];
+    if (!kyu && tm[sh]) {
+      const t = tm[sh];
+      const st = t.startH * 60 + t.startM;
+      const en = t.overnight ? 1440 : t.endH * 60 + t.endM;
+      bands.push({ s: st, e: en, cls: 's' + sh, label: `${sh}勤 ${fmtShiftTime(t, '〜')}${t.overnight ? '（翌）' : ''}` });
+    }
+    // 前日の夜勤の続き(0:00〜明け)
+    if (!isKyuuka(prev) && getShift(team, prev) === '夜') {
+      const t = shiftTimesOn(prev)['夜'];
+      bands.push({ s: 0, e: t.endH * 60 + t.endM, cls: 's夜', label: `夜勤（前日から） 〜${t.endH}:${pad2(t.endM)}` });
+    }
+    bands.forEach(b => {
+      const el = document.createElement('div');
+      el.className = 'dv-band ' + b.cls;
+      el.style.top = px(b.s) + 'px';
+      el.style.height = Math.max(((b.e - b.s) / 60) * DV_HOUR_H, 18) + 'px';
+      el.textContent = b.label;
+      dvGrid.appendChild(el);
+    });
+
+    // 予定
+    const events = getEventsForDate(dk);
+    const untimed = events.filter(ev => toMin(ev.start) === null);
+    untimed.forEach(ev => allDay.insertAdjacentHTML('beforeend', `<span class="dv-chip" style="border-color:#ec4899;color:#ec4899">${escapeHtml(ev.title)}</span>`));
+    const items = events.filter(ev => toMin(ev.start) !== null).map(ev => {
+      const s0 = toMin(ev.start);
+      let e0 = toMin(ev.end);
+      if (e0 === null || e0 <= s0) e0 = Math.min(s0 + 60, 1440);
+      return { ev, s: s0, e: e0 };
+    });
+    layoutColumns(items);
+    const LEFT = 52, RIGHT = 8;
+    items.forEach(it => {
+      const el = document.createElement('div');
+      el.className = 'dv-ev' + (it.ev.id === dvSelId ? ' sel' : '');
+      el.style.top = px(it.s) + 'px';
+      el.style.height = Math.max(((it.e - it.s) / 60) * DV_HOUR_H, 20) + 'px';
+      el.style.left = `calc(${LEFT}px + (100% - ${LEFT + RIGHT}px) * ${it.col / it.cols})`;
+      el.style.width = `calc((100% - ${LEFT + RIGHT}px) / ${it.cols})`;
+      el.innerHTML = `<b>${escapeHtml(it.ev.title)}</b>${it.e - it.s >= 45 ? `${it.ev.start}〜${it.ev.end || ''}` : ''}`;
+      el.addEventListener('click', () => {
+        const keep = dvScroll.scrollTop;
+        dvSelId = (dvSelId === it.ev.id) ? null : it.ev.id;
+        renderDayView();
+        dvScroll.scrollTop = keep;
+      });
+      dvGrid.appendChild(el);
+    });
+
+    // 現在時刻の線(今日のみ)
+    if (date.toDateString() === new Date().toDateString()) {
+      const now = new Date();
+      const line = document.createElement('div');
+      line.className = 'dv-now';
+      line.style.top = px(now.getHours() * 60 + now.getMinutes()) + 'px';
+      dvGrid.appendChild(line);
+    }
+
+    const sel = events.find(ev => ev.id === dvSelId);
+    if (sel) showDvDetail(sel); else dvDetail.classList.remove('show');
+
+    // 初期スクロール位置
+    const firstMin = Math.min(...[...bands.map(b => b.s), ...items.map(i => i.s)].filter(v => v > 0), 8 * 60);
+    return firstMin;
+  }
+
+  function showDvDetail(ev) {
+    document.getElementById('dvDetailTime').textContent = (ev.start || ev.end) ? `${ev.start || '--:--'} 〜 ${ev.end || '--:--'}` : '時刻未設定';
+    document.getElementById('dvDetailTitle').textContent = ev.title;
+    const memo = document.getElementById('dvDetailMemo');
+    memo.textContent = ev.memo || '';
+    memo.style.display = ev.memo ? '' : 'none';
+    dvDetail.classList.add('show');
+  }
+
+  function openDayView(dk, team) {
+    dvDate = dk; dvTeam = team; dvSelId = null;
+    const firstMin = renderDayView();
+    openModal(dayViewModal);
+    const now = new Date();
+    const isToday = dk === dateKey(now);
+    const target = isToday ? now.getHours() * 60 + now.getMinutes() - 60 : firstMin - 60;
+    dvScroll.scrollTop = Math.max(0, (target / 60) * DV_HOUR_H);
+  }
+
+  document.getElementById('dvDetailDel').addEventListener('click', () => {
+    if (!dvSelId) return;
+    const all = loadEvents();
+    all[dvDate] = (all[dvDate] || []).filter(x => x.id !== dvSelId);
+    if (all[dvDate].length === 0) delete all[dvDate];
+    saveEvents(all);
+    dvSelId = null;
+    const keep = dvScroll.scrollTop;
+    renderDayView();
+    dvScroll.scrollTop = keep;
+    render();
+  });
+  document.getElementById('dvAddBtn').addEventListener('click', () => {
+    closeModal(dayViewModal);
+    returnToDayView = true;
+    openEventAddModal(dvDate);
+  });
+  document.getElementById('dvCloseBtn').addEventListener('click', () => closeModal(dayViewModal));
+  dayViewModal.addEventListener('click', e => { if (e.target === dayViewModal) closeModal(dayViewModal); });
+  document.getElementById('dvCloseBtn').addEventListener('pointerup', e => setTimeout(() => e.currentTarget.blur(), 100));
+  // 予定追加モーダルを閉じたら1日表示に戻る
+  function backToDayViewIfNeeded() {
+    if (!returnToDayView) return;
+    returnToDayView = false;
+    openDayView(dvDate, dvTeam);
   }
 
   function openEventListModal(dk) {
@@ -2050,7 +2266,8 @@ html.kb-open .modal-overlay.open .modal.modal-framed { overflow: hidden; }
    document.getElementById('closeShareDataModal'), document.getElementById('impAcceptBtn'),
    document.getElementById('impRejectBtn'), pwOkBtn, document.getElementById('pwCancelBtn')].forEach(btn => btn.addEventListener('pointerup', () => setTimeout(() => btn.blur(), 100)));
 
-  function handleDateClick(dk) {
+  function handleDateClick(dk, team) {
+    if (team) { openDayView(dk, team); return; }
 
     const events = getEventsForDate(dk);
 
@@ -2769,7 +2986,7 @@ html.kb-open .modal-overlay.open .modal.modal-framed { overflow: hidden; }
         const chipHTML = dayEvs.length ? `<div class="ev-chips">${dayEvs.slice(0, 2).map(e => `<span class="ev-chip">${escapeHtml(e.title)}</span>`).join('')}${dayEvs.length > 2 ? `<span class="ev-more">他${dayEvs.length - 2}件</span>` : ''}</div>` : '';
         const holidayHTML = holi ? `<div class="holiday-name">${escapeHtml(holi)}</div>` : '';
         td.innerHTML = `<div class="cell-inner${hasEvents(dk)?' has-event':''}"><span class="day-num">${d}</span><span class="day-shift s${s}">${s}</span>${dotHTML}${holidayHTML}${chipHTML}</div>`;
-        td.querySelector('.cell-inner').addEventListener('click', () => handleDateClick(dk));
+        td.querySelector('.cell-inner').addEventListener('click', () => handleDateClick(dk, team));
         tr.appendChild(td);
       }
       while (tr.children.length < 7) tr.appendChild(document.createElement('td'));
