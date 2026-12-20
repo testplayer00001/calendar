@@ -289,14 +289,23 @@ html.light .accordion-header:hover { background: rgba(0,0,0,0.04); }
 .btn-event-add { background: rgba(236,72,153,0.15); color: #ec4899; border: 1px solid #ec4899; border-radius: 8px; padding: 10px 20px; font-size: 0.85rem; font-family: 'Noto Sans JP', sans-serif; font-weight: 700; cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent; transition: background 0.2s; }
 .btn-event-add:hover { background: rgba(236,72,153,0.25); }
 .btn-event-add:focus:not(:focus-visible) { outline: none; }
-.dayview-modal { width: min(460px, 96vw); gap: 12px; padding: 20px 18px; }
+.dayview-modal { width: min(460px, 96vw); gap: 10px; padding: 18px 16px 14px; height: 92dvh; max-height: 92dvh; overflow: hidden; }
+.dv-head { position: relative; flex: none; padding: 0 30px; }
+.dv-x { position: absolute; top: -6px; right: -6px; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; background: none; border: none; color: var(--text-muted); font-size: 1.2rem; cursor: pointer; border-radius: 8px; -webkit-tap-highlight-color: transparent; }
+.dv-x:hover { color: var(--text); background: var(--surface2); }
+.dv-body { flex: 1 1 auto; min-height: 0; overflow: hidden; display: flex; flex-direction: column; gap: 10px; }
+.dv-body > .dv-allday { flex: none; }
+.dv-body > .dv-scroll, .dv-body > .dv-list { flex: 1 1 0; min-height: 0; }
+.dv-body > .dv-list { display: none; }
+.dv-body.split > .dv-list { display: flex; }
+.dv-foot { flex: none; display: flex; flex-direction: column; gap: 8px; }
 .dv-title { font-size: 1.05rem; font-weight: 700; text-align: center; }
 .dv-sub { font-size: 0.78rem; color: var(--text-muted); text-align: center; margin-top: 2px; }
-.dv-allday { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+.dv-allday { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; max-height: 64px; overflow-y: auto; }
 .dv-allday:empty { display: none; }
 .dv-chip { font-size: 0.72rem; font-weight: 600; padding: 3px 10px; border-radius: 99px; background: var(--surface2); border: 1px solid var(--border); color: var(--text); }
 .dv-chip.holi { color: #ef4444; border-color: #ef4444; }
-.dv-scroll { position: relative; max-height: 52dvh; overflow-y: auto; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+.dv-scroll { position: relative; overflow-y: auto; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
 .dv-grid { position: relative; height: 1180px; }
 .dv-hour { position: absolute; left: 0; right: 0; height: 0; border-top: 1px solid var(--border); }
 .dv-hour span { position: absolute; left: 6px; top: -8px; width: 38px; text-align: right; font-family: 'DM Mono', monospace; font-size: 0.65rem; color: var(--text-muted); background: var(--surface); padding-right: 4px; }
@@ -309,7 +318,15 @@ html.light .accordion-header:hover { background: rgba(0,0,0,0.04); }
 .dv-ev.sel { outline: 2px solid var(--text); }
 .dv-now { position: absolute; left: 44px; right: 0; height: 0; border-top: 2px solid #ef4444; z-index: 3; pointer-events: none; }
 .dv-now::before { content: ''; position: absolute; left: -5px; top: -6px; width: 10px; height: 10px; border-radius: 50%; background: #ef4444; }
-.dv-detail { background: var(--surface2); border: 1px solid var(--border); border-left: 3px solid #ec4899; border-radius: 10px; padding: 10px 12px; display: none; gap: 4px; flex-direction: column; }
+.dv-list { position: relative; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding-right: 2px; }
+.dv-li { display: flex; align-items: flex-start; gap: 10px; background: var(--surface2); border: 1px solid var(--border); border-left: 3px solid #ec4899; border-radius: 8px; padding: 8px 12px; cursor: pointer; flex: none; }
+.dv-li.sel { outline: 2px solid #ec4899; }
+.dv-li-time { font-family: 'DM Mono', monospace; font-size: 0.72rem; color: #ec4899; white-space: nowrap; min-width: 84px; padding-top: 2px; }
+.dv-li-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.dv-li-title { font-size: 0.85rem; font-weight: 600; word-break: break-word; }
+.dv-li-memo { font-size: 0.75rem; color: var(--text-muted); white-space: pre-wrap; word-break: break-word; }
+.dv-li-del { background: none; border: 1px solid #ef4444; color: #ef4444; border-radius: 6px; padding: 3px 10px; font-size: 0.75rem; cursor: pointer; font-family: inherit; flex: none; }
+.dv-detail { background: var(--surface2); border: 1px solid var(--border); border-left: 3px solid #ec4899; border-radius: 10px; padding: 10px 12px; display: none; gap: 4px; flex-direction: column; max-height: 26dvh; overflow-y: auto; }
 .dv-detail.show { display: flex; }
 .dv-detail-time { font-family: 'DM Mono', monospace; font-size: 0.75rem; color: #ec4899; }
 .dv-detail-title { font-size: 0.9rem; font-weight: 600; word-break: break-word; }
@@ -318,7 +335,7 @@ html.light .accordion-header:hover { background: rgba(0,0,0,0.04); }
 .event-list-modal { width: min(460px, 94vw); }
 .event-list-modal h2 { color: #ec4899; }
 .event-list-date { text-align: center; font-size: 0.8rem; color: var(--text-muted); margin-top: -10px; }
-.event-list { display: flex; flex-direction: column; gap: 8px; max-height: 320px; overflow-y: auto; }
+.event-list { display: flex; flex-direction: column; gap: 8px; max-height: 320px; min-height: 120px; flex: 0 0 auto; overflow-y: auto; -webkit-overflow-scrolling: touch; }
 .event-list-empty { font-size: 0.8rem; color: var(--text-muted); text-align: center; padding: 24px 0; }
 .event-list-item { display: flex; gap: 10px; background: var(--surface2); border: 1px solid var(--border); border-left: 3px solid #ec4899; border-radius: 8px; padding: 10px 14px; }
 .event-list-item-time { font-family: 'DM Mono', monospace; font-size: 0.75rem; color: #ec4899; white-space: nowrap; flex-shrink: 0; min-width: 84px; }
@@ -756,17 +773,19 @@ html.kb-open .modal-overlay.open .modal.modal-framed { overflow: hidden; }
 
 <div class="modal-overlay" id="dayViewModal">
   <div class="modal dayview-modal">
-    <div><div class="dv-title" id="dvTitle"></div><div class="dv-sub" id="dvSub"></div></div>
-    <div class="dv-allday" id="dvAllDay"></div>
-    <div class="dv-scroll" id="dvScroll"><div class="dv-grid" id="dvGrid"></div></div>
-    <div class="dv-detail" id="dvDetail">
-      <div class="dv-detail-time" id="dvDetailTime"></div>
-      <div class="dv-detail-title" id="dvDetailTitle"></div>
-      <div class="dv-detail-memo" id="dvDetailMemo"></div>
-      <button class="dv-detail-del" id="dvDetailDel">この予定を削除</button>
+    <div class="dv-head">
+      <div class="dv-title" id="dvTitle"></div><div class="dv-sub" id="dvSub"></div>
+      <button class="dv-x" id="dvX" aria-label="閉じる">✕</button>
     </div>
-    <button class="event-list-add-btn" id="dvAddBtn">＋ この日に予定を追加</button>
-    <div class="modal-btns"><button class="btn-cancel" id="dvCloseBtn">閉じる</button></div>
+    <div class="dv-body">
+      <div class="dv-allday" id="dvAllDay"></div>
+      <div class="dv-scroll" id="dvScroll"><div class="dv-grid" id="dvGrid"></div></div>
+      <div class="dv-list" id="dvList"></div>
+    </div>
+    <div class="dv-foot">
+      <button class="event-list-add-btn" id="dvAddBtn">＋ この日に予定を追加</button>
+      <div class="modal-btns"><button class="btn-cancel" id="dvCloseBtn">閉じる</button></div>
+    </div>
   </div>
 </div>
 
@@ -1569,7 +1588,8 @@ html.kb-open .modal-overlay.open .modal.modal-framed { overflow: hidden; }
   const dayViewModal = document.getElementById('dayViewModal');
   const dvGrid = document.getElementById('dvGrid');
   const dvScroll = document.getElementById('dvScroll');
-  const dvDetail = document.getElementById('dvDetail');
+  const dvList = document.getElementById('dvList');
+  const dvBody = document.querySelector('#dayViewModal .dv-body');
   const DV_HOUR_H = 48, DV_TOP = 10;
   let dvDate = null, dvTeam = null, dvSelId = null, returnToDayView = false;
 
@@ -1659,8 +1679,6 @@ html.kb-open .modal-overlay.open .modal.modal-framed { overflow: hidden; }
 
     // 予定
     const events = getEventsForDate(dk);
-    const untimed = events.filter(ev => toMin(ev.start) === null);
-    untimed.forEach(ev => allDay.insertAdjacentHTML('beforeend', `<span class="dv-chip" style="border-color:#ec4899;color:#ec4899">${escapeHtml(ev.title)}</span>`));
     const items = events.filter(ev => toMin(ev.start) !== null).map(ev => {
       const s0 = toMin(ev.start);
       let e0 = toMin(ev.end);
@@ -1672,17 +1690,13 @@ html.kb-open .modal-overlay.open .modal.modal-framed { overflow: hidden; }
     items.forEach(it => {
       const el = document.createElement('div');
       el.className = 'dv-ev' + (it.ev.id === dvSelId ? ' sel' : '');
+      el.dataset.id = it.ev.id;
       el.style.top = px(it.s) + 'px';
       el.style.height = Math.max(((it.e - it.s) / 60) * DV_HOUR_H, 20) + 'px';
       el.style.left = `calc(${LEFT}px + (100% - ${LEFT + RIGHT}px) * ${it.col / it.cols})`;
       el.style.width = `calc((100% - ${LEFT + RIGHT}px) / ${it.cols})`;
       el.innerHTML = `<b>${escapeHtml(it.ev.title)}</b>${it.e - it.s >= 45 ? `${it.ev.start}〜${it.ev.end || ''}` : ''}`;
-      el.addEventListener('click', () => {
-        const keep = dvScroll.scrollTop;
-        dvSelId = (dvSelId === it.ev.id) ? null : it.ev.id;
-        renderDayView();
-        dvScroll.scrollTop = keep;
-      });
+      el.addEventListener('click', () => toggleDvSel(it.ev.id, true));
       dvGrid.appendChild(el);
     });
 
@@ -1695,21 +1709,58 @@ html.kb-open .modal-overlay.open .modal.modal-framed { overflow: hidden; }
       dvGrid.appendChild(line);
     }
 
-    const sel = events.find(ev => ev.id === dvSelId);
-    if (sel) showDvDetail(sel); else dvDetail.classList.remove('show');
+    // 下半分: 予定一覧
+    const keepList = dvList.scrollTop;
+    dvList.innerHTML = '';
+    if (!events.length) dvList.innerHTML = '<div class="event-list-empty">この日の予定はありません</div>';
+    events.slice().sort((a, b) => (toMin(a.start) ?? 9999) - (toMin(b.start) ?? 9999)).forEach(ev => {
+      const sel = ev.id === dvSelId;
+      const t = (ev.start || ev.end) ? `${ev.start || '--:--'}〜${ev.end || ''}` : '時刻未設定';
+      const li = document.createElement('div');
+      li.className = 'dv-li' + (sel ? ' sel' : '');
+      li.dataset.id = ev.id;
+      li.innerHTML = `<div class="dv-li-time">${t}</div><div class="dv-li-body"><div class="dv-li-title">${escapeHtml(ev.title)}</div>${sel && ev.memo ? `<div class="dv-li-memo">${escapeHtml(ev.memo)}</div>` : ''}</div>${sel ? '<button class="dv-li-del">削除</button>' : ''}`;
+      li.addEventListener('click', e => { if (e.target.closest('.dv-li-del')) return; toggleDvSel(ev.id, false); });
+      const del = li.querySelector('.dv-li-del');
+      if (del) del.addEventListener('click', () => deleteDvEvent(ev.id));
+      dvList.appendChild(li);
+    });
+    dvList.scrollTop = keepList;
+    dvBody.classList.toggle('split', !!dvSelId);
 
     // 初期スクロール位置
     const firstMin = Math.min(...[...bands.map(b => b.s), ...items.map(i => i.s)].filter(v => v > 0), 8 * 60);
     return firstMin;
   }
 
-  function showDvDetail(ev) {
-    document.getElementById('dvDetailTime').textContent = (ev.start || ev.end) ? `${ev.start || '--:--'} 〜 ${ev.end || '--:--'}` : '時刻未設定';
-    document.getElementById('dvDetailTitle').textContent = ev.title;
-    const memo = document.getElementById('dvDetailMemo');
-    memo.textContent = ev.memo || '';
-    memo.style.display = ev.memo ? '' : 'none';
-    dvDetail.classList.add('show');
+  // 予定の選択(もう一度押すと解除)。スクロール位置は維持する
+  function toggleDvSel(id, fromTimeline) {
+    const keepT = dvScroll.scrollTop;
+    dvSelId = (dvSelId === id) ? null : id;
+    renderDayView();
+    dvScroll.scrollTop = keepT;
+    if (dvSelId) {
+      // 半分に縮んだ時間軸の中で、選んだ予定が見える位置にする
+      const blk = Array.from(dvGrid.querySelectorAll('.dv-ev')).find(e => e.dataset.id === String(dvSelId));
+      if (blk) {
+        const top = blk.offsetTop, bot = top + blk.offsetHeight;
+        if (top < dvScroll.scrollTop + 4) dvScroll.scrollTop = Math.max(0, top - 8);
+        else if (bot > dvScroll.scrollTop + dvScroll.clientHeight) dvScroll.scrollTop = bot - dvScroll.clientHeight + 8;
+      }
+      const li = Array.from(dvList.querySelectorAll('.dv-li')).find(e => e.dataset.id === String(dvSelId));
+      if (li) dvList.scrollTop = Math.max(0, li.offsetTop - 4);
+    }
+  }
+  function deleteDvEvent(id) {
+    const all = loadEvents();
+    all[dvDate] = (all[dvDate] || []).filter(x => x.id !== id);
+    if (all[dvDate].length === 0) delete all[dvDate];
+    saveEvents(all);
+    dvSelId = null;
+    const keepT = dvScroll.scrollTop;
+    renderDayView();
+    dvScroll.scrollTop = keepT;
+    render();
   }
 
   function openDayView(dk, team) {
@@ -1722,24 +1773,13 @@ html.kb-open .modal-overlay.open .modal.modal-framed { overflow: hidden; }
     dvScroll.scrollTop = Math.max(0, (target / 60) * DV_HOUR_H);
   }
 
-  document.getElementById('dvDetailDel').addEventListener('click', () => {
-    if (!dvSelId) return;
-    const all = loadEvents();
-    all[dvDate] = (all[dvDate] || []).filter(x => x.id !== dvSelId);
-    if (all[dvDate].length === 0) delete all[dvDate];
-    saveEvents(all);
-    dvSelId = null;
-    const keep = dvScroll.scrollTop;
-    renderDayView();
-    dvScroll.scrollTop = keep;
-    render();
-  });
   document.getElementById('dvAddBtn').addEventListener('click', () => {
     closeModal(dayViewModal);
     returnToDayView = true;
     openEventAddModal(dvDate);
   });
   document.getElementById('dvCloseBtn').addEventListener('click', () => closeModal(dayViewModal));
+  document.getElementById('dvX').addEventListener('click', () => closeModal(dayViewModal));
   dayViewModal.addEventListener('click', e => { if (e.target === dayViewModal) closeModal(dayViewModal); });
   document.getElementById('dvCloseBtn').addEventListener('pointerup', e => setTimeout(() => e.currentTarget.blur(), 100));
   // 予定追加モーダルを閉じたら1日表示に戻る
